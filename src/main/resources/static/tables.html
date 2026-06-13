@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stolovi :: The Guest List</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/global.css" />
+</head>
+
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4><i class="fa-solid fa-chair"></i> Plan sedenja - stolovi</h4>
+            <a href="/new-table.html" class="btn btn-success">
+                <i class="fa-solid fa-plus"></i> Dodaj sto
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Naziv stola</th>
+                            <th>Kapacitet</th>
+                            <th>Raspoređeno gostiju</th>
+                            <th>Opcije</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        // Učitavam listu stolova i prikazujem ih u tabeli sa zauzetošću
+        retrieveData('/api/table', (tables) => {
+            const tbody = document.getElementById('tableBody')
+            let rows = ''
+
+            if (tables.length === 0) {
+                rows = '<tr><td colspan="5" class="text-center text-muted">Nema kreiranih stolova.</td></tr>'
+            }
+
+            for (let t of tables) {
+                const count = t.guestCount ?? 0
+                // Ako je sto popunjen, prikazujem crvenu boju za upozorenje
+                const countClass = count >= t.capacity ? 'text-danger fw-bold' : ''
+
+                rows += `
+                    <tr>
+                        <td>${t.tableId}</td>
+                        <td>${t.name}</td>
+                        <td>${t.capacity}</td>
+                        <td class="${countClass}">${count} / ${t.capacity}</td>
+                        <td>
+                            <a href="/edit-table.html?id=${t.tableId}" class="btn btn-sm btn-primary">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <button class="btn btn-sm btn-danger" onclick="obrisiSto(${t.tableId})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `
+            }
+            tbody.innerHTML = rows
+        })
+
+        // Brisanje stola - ako sto ima goste, servis ih automatski raspoređuje bez stola
+        function obrisiSto(id) {
+            showConfirm('Da li si sigurna da želiš da obrišeš ovaj sto? Gosti će biti sklonjeni sa njega.', () => {
+                fetch(`/api/table/${id}`, { method: 'DELETE' })
+                    .then(() => location.reload())
+            })
+        }
+    </script>
+</body>
+
+</html>

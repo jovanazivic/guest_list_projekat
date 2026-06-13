@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novi gost :: The Guest List</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/global.css" />
+</head>
+
+<body>
+    <div class="container">
+        <div class="crud-container">
+            <div class="card">
+                <div class="card-header">
+                    <strong><i class="fa-solid fa-user-plus"></i> Dodaj novog gosta</strong>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="firstName" class="form-label">Ime: <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="firstName" placeholder="npr. Ana">
+                    </div>
+                    <div class="mb-3">
+                        <label for="lastName" class="form-label">Prezime: <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="lastName" placeholder="npr. Petrović">
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Telefon:</label>
+                        <input type="text" class="form-control" id="phone" placeholder="npr. +381 60 123 4567">
+                    </div>
+                    <div class="mb-3">
+                        <label for="rsvpStatus" class="form-label">RSVP status: <span class="text-danger">*</span></label>
+                        <select class="form-select" id="rsvpStatus">
+                            <option value="PENDING">Čeka odgovor</option>
+                            <option value="CONFIRMED">Dolazi</option>
+                            <option value="DECLINED">Ne dolazi</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="tableId" class="form-label">Sto (plan sedenja):</label>
+                        <select class="form-select" id="tableId">
+                            <option value="">— Bez stola —</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="note" class="form-label">Napomena:</label>
+                        <textarea class="form-control" id="note" rows="2"
+                            placeholder="npr. dijeta, alergije..."></textarea>
+                    </div>
+                </div>
+                <div class="card-footer d-flex gap-2">
+                    <button type="button" class="btn btn-success" id="saveBtn">
+                        <i class="fa-solid fa-floppy-disk"></i> Sačuvaj
+                    </button>
+                    <a href="/guests.html" class="btn btn-secondary">
+                        <i class="fa-solid fa-arrow-left"></i> Nazad
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        const inputFirstName = document.getElementById('firstName')
+        const inputLastName = document.getElementById('lastName')
+        const inputPhone = document.getElementById('phone')
+        const inputRsvp = document.getElementById('rsvpStatus')
+        const selectTable = document.getElementById('tableId')
+        const inputNote = document.getElementById('note')
+
+        // Učitavam listu stolova da popunim dropdown za odabir stola
+        // Prikazujem naziv i zauzetost (npr. "Sto porodice (3/8)")
+        retrieveData('/api/table', (tables) => {
+            for (let t of tables) {
+                const option = document.createElement('option')
+                option.value = t.tableId
+                option.textContent = `${t.name} (${t.guestCount ?? 0}/${t.capacity})`
+                selectTable.appendChild(option)
+            }
+        })
+
+        function vratiSeSvimGostima() {
+            window.location.href = '/guests.html'
+        }
+
+        document.getElementById('saveBtn').addEventListener('click', () => {
+            // Proveravam da su ime i prezime uneti pre slanja
+            if (!inputFirstName.value.trim() || !inputLastName.value.trim()) {
+                Swal.fire({ title: 'Ime i prezime su obavezni!', icon: 'warning' })
+                return
+            }
+
+            const tableId = selectTable.value
+            showConfirm('Dodaj novog gosta na listu?', () => {
+                fetch('/api/guest', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        firstName: inputFirstName.value.trim(),
+                        lastName: inputLastName.value.trim(),
+                        // Ako telefon nije unet, šaljem null
+                        phone: inputPhone.value.trim() || null,
+                        rsvpStatus: inputRsvp.value,
+                        // Ako sto nije izabran, šaljem null; inače šaljem objekat sa ID-jem
+                        seatingTable: tableId ? { tableId: parseInt(tableId) } : null,
+                        note: inputNote.value.trim() || null
+                    })
+                }).then(() => vratiSeSvimGostima())
+            })
+        })
+    </script>
+</body>
+
+</html>

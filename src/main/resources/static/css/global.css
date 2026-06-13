@@ -1,0 +1,16 @@
+/* Kontejner za forme (dodaj/izmeni) - ograničavam širinu i centriram */
+.crud-container {
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 2rem;
+}
+
+.text-justify {
+    text-align: justify;
+}
+
+/* Boja navigacije - koristim bordo/vinska boja za temu venčanja */
+.navbar-wedding {
+    background-color: #6d2b3d;
+}

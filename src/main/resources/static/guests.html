@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="sr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gosti :: The Guest List</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/css/global.css" />
+</head>
+
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4><i class="fa-solid fa-user-group"></i> Lista gostiju</h4>
+            <a href="/new-guest.html" class="btn btn-success">
+                <i class="fa-solid fa-plus"></i> Dodaj gosta
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Ime i prezime</th>
+                            <th>Telefon</th>
+                            <th>RSVP status</th>
+                            <th>Sto</th>
+                            <th>Napomena</th>
+                            <th>Opcije</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guestTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        // Dohvatam listu gostiju sa servera i prikazujem je u tabeli
+        retrieveData('/api/guest', (guests) => {
+            const tbody = document.getElementById('guestTableBody')
+            let rows = ''
+
+            if (guests.length === 0) {
+                rows = '<tr><td colspan="7" class="text-center text-muted">Nema gostiju na listi.</td></tr>'
+            }
+
+            for (let guest of guests) {
+                // getRsvpBadge i getRsvpLabel su definisani u utils.js
+                const badge = getRsvpBadge(guest.rsvpStatus)
+                const label = getRsvpLabel(guest.rsvpStatus)
+                // Ako gost nema dodeljen sto, prikazujem "—"
+                const stolNaziv = guest.seatingTable ? guest.seatingTable.name : '—'
+
+                rows += `
+                    <tr>
+                        <td>${guest.guestId}</td>
+                        <td>${guest.firstName} ${guest.lastName}</td>
+                        <td>${guest.phone ?? '—'}</td>
+                        <td><span class="badge ${badge}">${label}</span></td>
+                        <td>${stolNaziv}</td>
+                        <td>${guest.note ?? '—'}</td>
+                        <td>
+                            <a href="/edit-guest.html?id=${guest.guestId}" class="btn btn-sm btn-primary">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <button class="btn btn-sm btn-danger" onclick="obrisiGosta(${guest.guestId})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `
+            }
+            tbody.innerHTML = rows
+        })
+
+        // Brisanje gosta - koristim showConfirm iz utils.js za potvrdu
+        function obrisiGosta(id) {
+            showConfirm('Da li si sigurna da želiš da ukloniš ovog gosta?', () => {
+                fetch(`/api/guest/${id}`, { method: 'DELETE' })
+                    .then(() => location.reload())
+            })
+        }
+    </script>
+</body>
+
+</html>
