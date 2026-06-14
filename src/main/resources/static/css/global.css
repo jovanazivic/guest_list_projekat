@@ -68,14 +68,32 @@ h1, h2, h3, h4, h5, .navbar-brand {
     border-radius: 0.5rem;
 }
 
-/* Boja navigacije - koristim bordo/vinska boja za temu venčanja */
+/* Boja navigacije - krem ton, tekst linkova u bordo boji za temu venčanja */
 .navbar-wedding {
-    background-color: rgba(109, 43, 61, 0.92);
+    background-color: #FAF6ED;
     backdrop-filter: blur(8px);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.navbar-wedding .nav-link {
+    color: #6d2b3d;
+}
+
+.navbar-wedding .nav-link:hover,
+.navbar-wedding .nav-link.active {
+    color: #a8455c;
+}
+
+.navbar-wedding .navbar-toggler {
+    border-color: rgba(109, 43, 61, 0.3);
+}
+
+.navbar-wedding .navbar-toggler-icon {
+    filter: invert(0.2) sepia(1) saturate(3) hue-rotate(300deg);
 }
 
 .navbar-logo {
-    height: 42px;
+    height: 68px;
     width: auto;
+    padding: 0.25rem 0;
 }

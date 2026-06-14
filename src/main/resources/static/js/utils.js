@@ -17,11 +17,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.insertAdjacentHTML('afterbegin', `<div class="page-bg ${bgClass}"></div>`)
 
     document.body.insertAdjacentHTML('afterbegin', `
-        <nav class="navbar navbar-expand-lg navbar-dark navbar-wedding mb-3">
+        <nav class="navbar navbar-expand-lg navbar-light navbar-wedding mb-3">
             <div class="container">
-                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/index.html">
-                    <img src="/images/Logo-no-bck.png" alt="The Guest List logo" class="navbar-logo">
-                    The Guest List
+                <a class="navbar-brand d-flex align-items-center" href="/index.html">
+                    <img src="/images/Logo-no-bck.png" alt="The Guest List" class="navbar-logo">
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
