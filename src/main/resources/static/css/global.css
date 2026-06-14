@@ -1,3 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+html, body {
+    min-height: 100%;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+h1, h2, h3, h4, h5, .navbar-brand {
+    font-family: 'Playfair Display', serif;
+}
+
 /* Kontejner za forme (dodaj/izmeni) - ograničavam širinu i centriram */
 .crud-container {
     max-width: 600px;
@@ -10,7 +24,58 @@
     text-align: justify;
 }
 
+/* Pozadinska slika cele stranice - fiksirana, zatamnjena i blago blurovana
+   da tekst i kartice ostanu lepo čitljivi */
+.page-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(3px);
+    transform: scale(1.03);
+}
+
+.bg-home {
+    background-image: linear-gradient(rgba(40, 12, 22, 0.55), rgba(40, 12, 22, 0.55)), url('/images/home.jpg');
+}
+
+.bg-guests {
+    background-image: linear-gradient(rgba(40, 12, 22, 0.55), rgba(40, 12, 22, 0.55)), url('/images/guests.jpg');
+}
+
+.bg-tables {
+    background-image: linear-gradient(rgba(40, 12, 22, 0.55), rgba(40, 12, 22, 0.55)), url('/images/tables.jpg');
+}
+
+/* Naslovi koji stoje direktno na pozadinskoj slici (van kartica) */
+.container > h3,
+.container > .d-flex > h4 {
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* "Staklene" kartice - poluprozirne, da pozadinska slika bude vidljiva ispod */
+.card {
+    background-color: rgba(255, 255, 255, 0.93);
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.btn {
+    border-radius: 0.5rem;
+}
+
 /* Boja navigacije - koristim bordo/vinska boja za temu venčanja */
 .navbar-wedding {
-    background-color: #6d2b3d;
+    background-color: rgba(109, 43, 61, 0.92);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.navbar-logo {
+    height: 42px;
+    width: auto;
 }

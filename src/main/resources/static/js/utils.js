@@ -1,10 +1,27 @@
-// Kada se stranica učita, ubacujem navigaciju na vrh svake stranice
+// Pozadinska slika zavisi od sekcije aplikacije u kojoj se korisnik nalazi
+const backgroundBySection = {
+    'index.html': 'bg-home',
+    '': 'bg-home',
+    'guests.html': 'bg-guests',
+    'new-guest.html': 'bg-guests',
+    'edit-guest.html': 'bg-guests',
+    'tables.html': 'bg-tables',
+    'new-table.html': 'bg-tables',
+    'edit-table.html': 'bg-tables'
+}
+
+// Kada se stranica učita, ubacujem pozadinsku sliku i navigaciju na vrh svake stranice
 document.addEventListener("DOMContentLoaded", () => {
+    const currentPage = window.location.pathname.split('/').pop()
+    const bgClass = backgroundBySection[currentPage] || 'bg-home'
+    document.body.insertAdjacentHTML('afterbegin', `<div class="page-bg ${bgClass}"></div>`)
+
     document.body.insertAdjacentHTML('afterbegin', `
         <nav class="navbar navbar-expand-lg navbar-dark navbar-wedding mb-3">
             <div class="container">
-                <a class="navbar-brand fw-bold" href="/index.html">
-                    <i class="fa-solid fa-heart"></i> The Guest List
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/index.html">
+                    <img src="/images/Logo-no-bck.png" alt="The Guest List logo" class="navbar-logo">
+                    The Guest List
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
